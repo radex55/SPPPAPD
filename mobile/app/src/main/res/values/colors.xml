@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#00BCD4</color>
+    <color name="purple_500">#0072CD</color>
+    <color name="purple_700">#197BCA</color>
+    <color name="teal_200">#FFC72C</color>
+    <color name="teal_700">#D89F00</color>
+
+    <color name="secondary">@color/teal_200</color>
+    <color name="variant">#039DB1</color>
+    <color name="transparent_black">#30000000</color>
+
+    <color name="grey_soft">#F4F4F4</color>
+    <color name="disabled">#9CBCBCBC</color>
+    <color name="grey_dark">#717171</color>
+    <color name="warning_soft">#51FFEB3B</color>
+    <color name="transparant">#00000000</color>
+    <color name="cream_soft">#ECE5DD</color>
+    <color name="alert_danger">#FCEBEA</color>
+    <color name="alert_primary">#DDF0FA</color>
+    <color name="bg_recent">#E4E9EC</color>
+    <color name="bg_edittext_warning">#FBF2AC</color>
+    <color name="bg_edittext_danger">#FCEBEA</color>
+
+    <!--  untuk tema  -->
+    <color name="tema">@color/body_bg</color>
+    <color name="tema_second">@color/badge_bg</color>
+    <color name="holo_blue_light">#33B5E5</color>
+    <color name="loading_bg">#001C9B</color>
+    <color name="loading_text">#FFF</color>
+    <color name="bg_tab">#00439B</color>
+    <color name="bg_tab_karet">#2E5266</color>
+    <color name="bg_tab_kopi">#009B4E</color>
+    <color name="line_tab">#CCCCCC</color>
+    <color name="line_tab_active">#FFF</color>
+
+    <!--  untuk icon  -->
+    <color name="blue_light">#37aee2</color>
+    <color name="blue">#0d6efd</color>
+    <color name="indigo">#6610f2</color>
+    <color name="purple">#6f42c1</color>
+    <color name="pink">#d63384</color>
+    <color name="red">#dc3545</color>
+    <color name="yellow">#ffc107</color>
+    <color name="orange">#FFA726</color>
+    <color name="green">#25d366</color>
+    <color name="teal">#20c997</color>
+    <color name="lime">#71AD36</color>
+    <color name="cyan">#0dcaf0</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="gray">#C8CCE2</color>
+    <color name="grey">#747681</color>
+
+    <!--  untuk custom  -->
+    <color name="card_bg">#FFFFFF</color>
+    <color name="body_bg">#f3f3f3</color>
+    <color name="line_bg">#AAAAAA</color>
+    <color name="tab_bg">#9C7A00</color>
+    <color name="text_bg">#BFFFFFFF</color>
+    <color name="text_shadow">#80000000</color>
+    <color name="text_info">#229A90</color>
+    <color name="text_warning">#FB8409</color>
+    <color name="text_daner">#F31D1D</color>
+    <color name="text_badge">#0d6efd</color>
+    <color name="text_badge_primary">#285D7D</color>
+    <color name="text_badge_danger">#F6251A</color>
+    <color name="text_badge_warning">#F0983D</color>
+    <color name="text_badge_info">#0968C8</color>
+    <color name="badge_bg">#D0FAED</color>
+    <color name="badge_bg_danger">#FDD0CE</color>
+    <color name="badge_bg_info">#CEE6FD</color>
+    <color name="icon_badge">#0d6efd</color>
+    <color name="shadow_bg">#FAFAFA</color>
+    <color name="shadow_foto">#DBDBDB</color>
+
+    <!--  untuk btn/tbl  -->
+    <color name="primary">#0d6efd</color>
+    <color name="second">#6c757d</color>
+    <color name="success">#009B4E</color>
+    <color name="info">#0dcaf0</color>
+    <color name="warning">#ffc107</color>
+    <color name="danger">#F31D1D</color>
+    <color name="light">#f8f9fa</color>
+    <color name="dark">#212529</color>
+
+    <!--  default layout  -->
+    <color name="bg_default">#F3F6FF</color>
+    <color name="bg_field">#0000002d</color>
+    <color name="bg_popup">#69FCE4EC</color>
+    <color name="bg_disabled">#F7F7F7</color>
+    <color name="border">#E4E4EC</color>
+    <color name="border_primary">#6366f1</color>
+    <color name="border_danger">#F31D1D</color>
+    <color name="text">#000</color>
+    <color name="card">#fff</color>
+    <color name="icon">@color/second</color>
+    <color name="icon_dark">@color/dark</color>
+    <color name="icon_danger">@color/danger</color>
+    <color name="icon_success">@color/success</color>
+    <color name="icon_primary">@color/primary</color>
+    <color name="next_btn">#182323</color>
+    <color name="transparan_shadow">#30000000</color>
+</resources>

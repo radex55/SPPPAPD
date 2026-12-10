@@ -1,0 +1,100 @@
+services:
+  # 1. NGINX
+  nginx:
+    image: nginx:alpine
+    container_name: seleksi_nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www/html:ro
+      - backend_vendor:/var/www/html/vendor:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      php:
+        condition: service_started
+    networks:
+      - seleksi_net
+
+  # 2. PHP-FPM 8.5
+  php:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: seleksi_php
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./backend:/var/www/html
+      - backend_vendor:/var/www/html/vendor
+    command:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p storage/framework/cache/data \
+          storage/framework/sessions \
+          storage/framework/views \
+          storage/framework/testing \
+          storage/logs \
+          bootstrap/cache
+        chown -R www-data:www-data storage bootstrap/cache
+        chmod -R 775 storage bootstrap/cache
+        exec php-fpm -F
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - seleksi_net
+
+  # 3. MARIADB 12.3
+  mariadb:
+    image: mariadb:12.3
+    container_name: seleksi_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: db_seleksi
+      MARIADB_USER: user_seleksi
+      MARIADB_PASSWORD: password_seleksi
+      MARIADB_ROOT_PASSWORD: root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - seleksi_net
+
+  # 4. NODE.JS 26.14.0
+  frontend:
+    image: node:26.14.0-alpine
+    container_name: seleksi_frontend
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      REST_API: http://nginx
+      TRUST_PROXY: "1"
+    ports:
+      - "5173:5173"
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    tty: true
+    stdin_open: true
+    networks:
+      - seleksi_net
+
+volumes:
+  mariadb_data:
+  frontend_node_modules:
+  backend_vendor:
+
+networks:
+  seleksi_net:
+    driver: bridge

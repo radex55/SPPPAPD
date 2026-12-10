@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/tema"
+    tools:context=".file.onboarding.Login">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:paddingBottom="20dp"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginVertical="48dp"
+            android:layout_marginHorizontal="4dp"
+            android:src="@drawable/logo_kotak"
+            tools:ignore="ContentDescription" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:paddingHorizontal="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/txt_lg_top"
+                android:textSize="@dimen/fontSizeXl"
+                android:fontFamily="@font/roboto_bold"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/txt_lg_sub_top"
+                android:textSize="@dimen/fontSizeMd"
+                android:textColor="@color/text"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingHorizontal="16dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:orientation="vertical"
+                tools:ignore="UselessParent">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/txt_lg_no_hp"
+                    android:gravity="center_horizontal"
+                    android:textColor="@color/text"
+                    android:textStyle="bold"
+                    android:textSize="@dimen/fontSizeMd"
+                    tools:ignore="HardcodedText" />
+
+                <EditText
+                    android:id="@+id/edt_no"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:background="@drawable/bg_editext"
+                    android:digits="@string/edt_username"
+                    android:hint="@string/txt_lg_hint_no_hp"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLength="50"
+                    android:lines="1"
+                    android:textSize="@dimen/fontSizeMd"
+                    tools:ignore="HardcodedText,TouchTargetSizeCheck,VisualLintTextFieldSize" />
+
+
+                <TextView
+                    android:id="@+id/txt_error_no_hp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/danger"
+                    android:textSize="@dimen/fontSize"
+                    android:visibility="gone"
+                    tools:text="@string/txt_err_no_hp_not_valid" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/txt_lg_password"
+                    android:gravity="center_horizontal"
+                    android:textColor="@color/text"
+                    android:textStyle="bold"
+                    android:textSize="@dimen/fontSizeMd"
+                    tools:ignore="HardcodedText" />
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp">
+
+                    <EditText
+                        android:id="@+id/edt_pass"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/txt_lg_hint_password"
+                        android:digits="@string/edt_password"
+                        android:inputType="text"
+                        android:background="@drawable/bg_editext"
+                        android:lines="1"
+                        android:visibility="gone"
+                        android:textSize="@dimen/fontSizeMd"
+                        tools:ignore="Autofill,HardcodedText" />
+
+                    <EditText
+                        android:id="@+id/edt_pass_dot"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_editext"
+                        android:hint="@string/txt_lg_hint_password"
+                        android:digits="@string/edt_password"
+                        android:inputType="textPassword"
+                        android:lines="1"
+                        android:textSize="@dimen/fontSizeMd"
+                        tools:ignore="Autofill,HardcodedText,TouchTargetSizeCheck,VisualLintTextFieldSize" />
+
+                    <ImageView
+                        android:id="@+id/btn_show_password"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_mata"
+                        tools:ignore="ContentDescription" />
+                </RelativeLayout>
+
+                <TextView
+                    android:id="@+id/txt_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/danger"
+                    android:textSize="@dimen/fontSize"
+                    android:visibility="gone"
+                    tools:text="@string/deff_titik_titik" />
+
+                <Button
+                    android:id="@+id/btn_masuk"
+                    android:layout_marginVertical="10dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="@color/primary"
+                    android:textColor="@color/white"
+                    android:padding="8dp"
+                    android:text="@string/txt_lg_btn_masuk"
+                    android:textSize="@dimen/fontSize"
+                    android:textAllCaps="false"
+                    tools:ignore="HardcodedText,TextSizeCheck,TouchTargetSizeCheck,VisualLintButtonSize" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

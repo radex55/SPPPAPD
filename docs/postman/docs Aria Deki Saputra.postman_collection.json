@@ -1,0 +1,1418 @@
+{
+  "info": {
+    "_postman_id": "24756a11-62b7-4fb3-bbf0-26bf0c2f925e",
+    "name": "docs Aria Deki Saputra",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "14874096"
+  },
+  "item": [
+    {
+      "name": "AUTH",
+      "item": [
+        {
+          "name": "login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const token = response?.data?.access_token;",
+                  "",
+                  "if (token) {",
+                  "    pm.collectionVariables.set(\"USER_ACCESS_TOKEN\", token);",
+                  "    pm.test(\"Login berhasil\", function () {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "    });",
+                  "} else {",
+                  "    pm.test(\"Login gagal\", function () {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"dev2\",\r\n    \"password\": \"Dev#2026\",\r\n    \"device_id\": \"550e8400-e29b-41d4-a716-446655440000\",\r\n    \"device_name\": \"Postman Testing\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/login",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pastikan request logout berhasil (status 200 atau 204) sebelum menghapus token",
+                  "if (pm.response.code === 200 || pm.response.code === 204) {",
+                  "    // Menghapus variabel USER_ACCESS_TOKEN sepenuhnya dari Globals",
+                  "    pm.collectionVariables.unset(\"USER_ACCESS_TOKEN\");",
+                  "    ",
+                  "    console.log(\"Logout berhasil. Global variable USER_ACCESS_TOKEN telah dihapus.\");",
+                  "}",
+                  "",
+                  "// Opsional: Unit test untuk memastikan logout sukses",
+                  "pm.test(\"Logout berhasil\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/logout",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my-profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/me",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PENGGUNA",
+      "item": [
+        {
+          "name": "list-pengguna",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/users?per_page=15&search=&is_active=true",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "Jumlah data per halaman"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Cari nama, username, atau email"
+                },
+                {
+                  "key": "role",
+                  "value": "operator",
+                  "description": "Filter berdasarkan role",
+                  "disabled": true
+                },
+                {
+                  "key": "is_active",
+                  "value": "true",
+                  "description": "Filter akun aktif"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create-pengguna",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nama\": \"Budi Santoso\",\r\n    \"username\": \"budi\",\r\n    \"email\": \"budi@example.test\",\r\n    \"password\": \"BudiPassword#2026\",\r\n    \"password_confirmation\": \"BudiPassword#2026\",\r\n    \"role\": \"operator\",\r\n    \"perangkat_daerah_id\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "detail-pengguna",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/users/5",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit-pengguna",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nama\": \"Budi Santoso Updated-1\",\r\n    \"username\": \"budi_updated\",\r\n    \"email\": \"budi.updated@example.test\",\r\n    \"perangkat_daerah_id\": 1,\r\n    \"is_active\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users/7",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "7"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "hapus-pengguna",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/users/8",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "8"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit-pengguna",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nama\": \"Budi Santoso Updated-patch\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users/7",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "7"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit-status-pengguna",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"is_active\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users/7/status",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "7",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit-role-pengguna",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"role\": \"operator\",\r\n    \"perangkat_daerah_id\":1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users/7/role",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "7",
+                "role"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reset-password-pengguna",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"password\": \"PasswordBaru#2026\",\r\n  \"password_confirmation\": \"PasswordBaru#2026\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users/7/password",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "7",
+                "password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PERANGKAT-DAERAH",
+      "item": [
+        {
+          "name": "list-perangkat-daerah",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/perangkat-daerah?search=&jenis=dinas&per_page=10",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "perangkat-daerah"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "jenis",
+                  "value": "dinas"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create-perangkat-daerah",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nama\": \"Dinas Komunikasi dan Informatika\",\r\n    \"kode\": \"DISKOMINFO_TEST\",\r\n    \"jenis\": \"dinas\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/perangkat-daerah",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "perangkat-daerah"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "detail-perangkat-daerah",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/perangkat-daerah/6",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "perangkat-daerah",
+                "6"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit-perangkat-daerah",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nama\": \"Dinas Komunikasi dan Informatika Kabupaten\",\r\n  \"kode\": \"DISKOMINFO_TEST\",\r\n  \"jenis\": \"dinas\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/perangkat-daerah/6",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "perangkat-daerah",
+                "6"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "hapus-perangkat-daerah",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/perangkat-daerah/7",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "perangkat-daerah",
+                "7"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit-perangkat-daerah",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nama\": \"Budi Santoso Updated-patch\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/perangkat-daerah/6",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "perangkat-daerah",
+                "6"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PERMINTAAN",
+      "item": [
+        {
+          "name": "tahap-operator",
+          "item": [
+            {
+              "name": "create-permintaan",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "judul",
+                      "value": "Pengembangan aplikasi pelayanan publik 3",
+                      "type": "text"
+                    },
+                    {
+                      "key": "jenis",
+                      "value": "pengembangan",
+                      "type": "text"
+                    },
+                    {
+                      "key": "deskripsi",
+                      "value": "Permintaan pengembangan aplikasi pelayanan publik",
+                      "type": "text"
+                    },
+                    {
+                      "key": "target_tanggal",
+                      "value": "2027-01-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "lampiran[0]",
+                      "type": "file",
+                      "src": [
+                        "qbBRwIptO/Akreditasi-TEKNIK-INFORMATIKA-2010-2015_compressed.pdf"
+                      ]
+                    },
+                    {
+                      "key": "lampiran[1]",
+                      "type": "file",
+                      "src": [
+                        "QxnbOSpwq/Screenshot 2026-12-07 201800.png"
+                      ]
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "edit-permintaan",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "judul",
+                      "value": "Pengembangan aplikasi pelayanan publik tahap 2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "jenis",
+                      "value": "pengembangan",
+                      "type": "text"
+                    },
+                    {
+                      "key": "deskripsi",
+                      "value": "Permintaan pengembangan aplikasi pelayanan publik",
+                      "type": "text"
+                    },
+                    {
+                      "key": "target_tanggal",
+                      "value": "2027-01-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "lampiran[0]",
+                      "type": "file",
+                      "src": [
+                        "qbBRwIptO/Akreditasi-TEKNIK-INFORMATIKA-2010-2015_compressed.pdf"
+                      ]
+                    },
+                    {
+                      "key": "lampiran[1]",
+                      "type": "file",
+                      "src": [
+                        "QxnbOSpwq/Screenshot 2026-12-07 201800.png"
+                      ]
+                    },
+                    {
+                      "key": "hapus_lampiran_ids[0]",
+                      "value": "3",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/2",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "2"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "edit-permintaan",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "judul",
+                      "value": "Pengembangan aplikasi pelayanan publik tahap 2 patch",
+                      "type": "text"
+                    },
+                    {
+                      "key": "jenis",
+                      "value": "pengembangan",
+                      "type": "text"
+                    },
+                    {
+                      "key": "deskripsi",
+                      "value": "Permintaan pengembangan aplikasi pelayanan publik",
+                      "type": "text"
+                    },
+                    {
+                      "key": "target_tanggal",
+                      "value": "2027-01-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "lampiran[0]",
+                      "type": "file",
+                      "src": [
+                        "qbBRwIptO/Akreditasi-TEKNIK-INFORMATIKA-2010-2015_compressed.pdf"
+                      ],
+                      "disabled": true
+                    },
+                    {
+                      "key": "lampiran[1]",
+                      "type": "file",
+                      "src": [
+                        "QxnbOSpwq/Screenshot 2026-12-07 201800.png"
+                      ],
+                      "disabled": true
+                    },
+                    {
+                      "key": "hapus_lampiran_ids[0]",
+                      "value": "3",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "hapus-permintaan",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/2",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "2"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "tahap-konfirmasi",
+          "item": [
+            {
+              "name": "operator-submit-permintaan",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"catatan\": \"Pengajuan permintaan untuk dilakukan verifikasi.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/submit",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "submit"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "admin-tolak-permintaan",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"catatan\": \"Dokumen pendukung belum lengkap. Mohon lengkapi lampiran spesifikasi kebutuhan.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/reject",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "reject"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "admin-terima-permintaan",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"catatan\": \"Data permintaan telah diperiksa dan dinyatakan sesuai.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/verify",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "verify"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "admin-ubah-prioritas (opsional)",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"prioritas\": \"tinggi\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/priority",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "priority"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "admin-menugaskan-developer",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"developer_id\": 3,\r\n    \"catatan\": \"Ditugaskan untuk menangani pengembangan aplikasi.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/developer",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "developer"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "developer-mulai-pengerjaan",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"catatan\": \"Pekerjaan pengembangan mulai dilaksanakan.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/start",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "start"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "developer-catatan-pengerjaan (Opsional)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"catatan\": \"Pembuatan modul autentikasi dan struktur database telah selesai.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/progress-notes",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "progress-notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "developer-selesai-pengerjaan",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{USER_ACCESS_TOKEN}}"
+                  },
+                  {
+                    "key": "X-Tenant-Token",
+                    "value": "{{TENANT_SECRET_TOKEN}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"catatan\": \"Pengembangan telah selesai. Seluruh fitur sesuai kebutuhan dan hasil pekerjaan siap diserahkan.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/api/permintaan/3/complete",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "api",
+                    "permintaan",
+                    "3",
+                    "complete"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "list-permintaan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/permintaan?per_page=15&search=",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "permintaan"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "Jumlah data per halaman"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Cari nomor, judul, atau deskripsi"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "detail-permintaan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/permintaan/2",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "permintaan",
+                "2"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "riwayat-konfirmasi-per-permintaan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/permintaan/3/history",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "permintaan",
+                "3",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unduh-lampiran-per-permintaan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{USER_ACCESS_TOKEN}}"
+              },
+              {
+                "key": "X-Tenant-Token",
+                "value": "{{TENANT_SECRET_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/permintaan/3/attachments/7/download",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "permintaan",
+                "3",
+                "attachments",
+                "7",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": ""
+    },
+    {
+      "key": "TENANT_SECRET_TOKEN",
+      "value": ""
+    },
+    {
+      "key": "USER_ACCESS_TOKEN",
+      "value": ""
+    }
+  ]
+}

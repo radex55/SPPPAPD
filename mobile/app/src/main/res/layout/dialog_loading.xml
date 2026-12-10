@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="360dp"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="8dp"
+    android:layout_gravity="center_horizontal">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_cirlce_rounded"
+        android:backgroundTint="@color/loading_bg"
+        android:padding="12dp"
+        android:orientation="horizontal"
+        tools:ignore="UselessParent">
+
+        <ProgressBar
+            android:id="@+id/progress_ldg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:indeterminateTint="@color/loading_text"
+            tools:ignore="InefficientWeight" />
+
+        <TextView
+            android:id="@+id/xmode"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:padding="8dp"
+            android:layout_gravity="center_vertical"
+            android:textColor="@color/loading_text"
+            android:textSize="@dimen/fontSizeLg"
+            android:text="@string/silahkan_tunggu"
+            tools:ignore="HardcodedText,VisualLintSystemUi" />
+    </LinearLayout>
+</LinearLayout>

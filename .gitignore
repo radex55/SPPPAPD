@@ -1,0 +1,28 @@
+# PDF zoom 
+/instruksi-aplikasi
+
+# Environment & rahasia (JANGAN PERNAH upload file .env asli)
+.env
+*.pem
+*.key
+
+# Dependensi (bisa diinstal ulang lewat composer/npm)
+/backend/vendor/
+/frontend/node_modules/
+
+# File build & cache
+/backend/storage/*.key
+/backend/public/hot
+/backend/public/storage
+/frontend/dist/
+
+# Android build & file lokal
+/android/.gradle/
+/android/**/build/
+/android/local.properties
+
+# Editor & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,110 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">SPPPAPD 1.0</string>
+    <!--  loading  -->
+    <string name="silahkan_tunggu">Silakan tunggu…</string>
+    <string name="deff_titik_titik">…</string>
+    <string name="deff_strip">-</string>
+    <!--  input|digit  -->
+    <string name="edt_latitude_longitude">0123456789.-</string>
+    <string name="edt_desimal">0123456789.,</string>
+    <string name="edt_rupiah">0123456789.</string>
+    <string name="edt_angka">0123456789</string>
+    <string name="edt_ponsel_plus">+0123456789</string>
+    <string name="edt_nama">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
+    <string name="edt_penomoran">abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-._</string>
+    <string name="edt_keterangan">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@,-_.\n</string>
+    <string name="edt_keterangan_custom">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@,-_.!?+*=:"'$%`~\n</string>
+    <string name="edt_username">abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@,-_.</string>
+    <string name="edt_password">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,-_+(){}[]!@#^*:"'$%`~</string>
+    <string name="edt_mitra">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,\'</string>
+    <string name="edt_nopol">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789</string>
+    <string name="edt_tel">0123456789 ()-</string>
+    <string name="edt_bulan">Jan,Feb,Mar,Apr,Mei,Jun,Jul,Agt,Sep,Okt,Nov,Des</string>
+    <string name="edt_bulan_full">Januari,Februari,Maret,April,Mei,Juni,Juli,Agustus,September,Oktober,November,Desember</string>
+    <!--  define  -->
+    <string name="deff_permision_storage">Untuk memastikan aplikasi berfungsi dengan benar, mohon izinkan akses storage. Terima kasih..</string>
+    <string name="deff_permision_lokasi">Untuk memastikan aplikasi berfungsi dengan benar, mohon izinkan akses lokasi. Terima kasih..</string>
+    <string name="deff_gps_aktif">Untuk memastikan fitur aplikasi berjalan dengan baik, mohon aktifkan GPS di perangkat Anda. Terima kasih.</string>
+    <string name="deff_permision_notif">Untuk memastikan fitur aplikasi berjalan dengan baik, mohon izinkan notifikasi. Terima kasih.</string>
+    <string name="deff_permision_notif_error">Akses notifikasi telah ditolak. Silakan aktifkan dari pengaturan aplikasi.</string>
+    <string name="deff_permision_kontak">Untuk memastikan fitur aplikasi berfungsi dengan baik, mohon izinkan pembacaan data kontak. Terima kasih.</string>
+    <string name="deff_permision_kontak_error">Akses kontak telah ditolak. Silakan aktifkan dari pengaturan aplikasi.</string>
+    <string name="error_network">Jaringan internet bermasalah. Silakan coba lagi.</string>
+    <string name="error_network_server">Terjadi kesalahan dari server.</string>
+    <string name="error_parsing_data">Gagal membaca pesan error dari server.</string>
+    <string name="error_session_login">Maaf, sesi login Anda telah berakhir.\nSilakan coba masuk kembali.</string>
+    <string name="deff_alert_hapus">Apakah Anda yakin ingin menghapus data ini?</string>
+    <string name="deff_alert_transaksi_save_draft">Apakah Anda yakin ingin simpan transaksi ini sebagai draft?</string>
+    <string name="deff_alert_transaksi_kirim">Apakah Anda yakin ingin kirim transaksi ini?</string>
+    <string name="deff_alert_transaksi_ubah">Apakah Anda yakin ingin ubah transaksi ini?</string>
+    <string name="deff_alert_transaksi_terima">Apakah Anda yakin ingin menerima transaksi ini?</string>
+    <string name="deff_alert_transaksi_tolak">Apakah Anda yakin ingin menolak transaksi ini?</string>
+    <!--  lang default -->
+    <string name="txt_tutup">Tutup</string>
+    <string name="txt_selesai_upload">Anda telah selesai mengunggah</string>
+    <string name="txt_selesai_download">Anda telah selesai mengunduh</string>
+    <string name="txt_selesai_add">Anda telah selesai menambahkan</string>
+    <string name="txt_selesai_edit">Anda telah selesai mengubah</string>
+    <string name="txt_selesai_delete">Anda telah menghapus data</string>
+    <string name="txt_selesai_reset">Anda telah selesai mereset</string>
+    <string name="txt_selesai_tolak">Anda telah menolak</string>
+    <string name="txt_selesai_terima">Anda telah menerima</string>
+    <string name="txt_ok">OK</string>
+    <string name="txt_ya">Ya</string>
+    <string name="txt_tidak">Tidak</string>
+    <string name="txt_kembali">Kembali</string>
+    <string name="txt_pilih">Silakan Pilih</string>
+    <string name="txt_pilih_tanggal">Pilih Tanggal</string>
+    <string name="txt_hint_cari">Cari di sini…</string>
+    <string name="txt_result_cari">Hasil tidak ditemukan</string>
+    <string name="txt_btn_lanjut">LANJUTKAN</string>
+    <string name="txt_btn_ubah">Ubah</string>
+    <string name="txt_btn_hapus">Hapus</string>
+    <string name="txt_btn_simpan">SIMPAN</string>
+    <string name="txt_btn_ubah_data">UBAH DATA</string>
+    <string name="txt_btn_hapus_data">HAPUS DATA</string>
+    <string name="txt_btn_cari">Cari</string>
+    <string name="txt_btn_reset">Reset</string>
+    <string name="txt_btn_selanjutnya">Muat lebih banyak</string>
+    <!--  lang login -->
+    <string name="txt_lg_top">Selamat Datang</string>
+    <string name="txt_lg_sub_top">Masukan nama user dan kata sandi untuk akun Anda</string>
+    <string name="txt_lg_no_hp">Nama User</string>
+    <string name="txt_lg_password">Kata Sandi</string>
+    <string name="txt_lg_forget_password">Lupa Kata Sandi?</string>
+    <string name="txt_lg_btn_masuk">MASUK</string>
+    <string name="txt_lg_hint_no_hp">Masukan Nama User</string>
+    <string name="txt_lg_hint_password">Masukan Kata Sandi</string>
+    <string name="txt_err_no_hp_empty">Nama User wajib diisi.</string>
+    <string name="txt_err_no_hp_not_valid">Nama User harus diisi dengan benar.</string>
+    <string name="txt_err_password_empty">Kata Sandi wajib diisi.</string>
+    <!--  lang news -->
+    <string name="txt_empty_data">Tidak ada data yang tersedia.</string>
+    <string name="txt_no_internet">Gagal terhubung ke server.\nPeriksa koneksi internet Anda dan coba lagi.</string>
+    <string name="txt_koneksi_timeout">Koneksi ke server timeout.\nSilakan coba kembali.</string>
+    <string name="txt_gagal_koneksi_ke_server">Perangkat Anda tidak dapat terhubung ke server.</string>
+    <string name="txt_error_ssl_server">Terjadi masalah koneksi SSL.</string>
+    <!--  lang hari -->
+    <string name="today">Hari ini</string>
+    <string name="yesterday">Kemarin</string>
+    <string name="day_monday">Senin</string>
+    <string name="day_tuesday">Selasa</string>
+    <string name="day_wednesday">Rabu</string>
+    <string name="day_thursday">Kamis</string>
+    <string name="day_friday">Jumat</string>
+    <string name="day_saturday">Sabtu</string>
+    <string name="day_sunday">Minggu</string>
+    <!--  lang bulan -->
+    <string name="month_jan">Jan</string>
+    <string name="month_feb">Feb</string>
+    <string name="month_mar">Mar</string>
+    <string name="month_apr">Apr</string>
+    <string name="month_mei">Mei</string>
+    <string name="month_jun">Jun</string>
+    <string name="month_jul">Jul</string>
+    <string name="month_ags">Agt</string>
+    <string name="month_sep">Sep</string>
+    <string name="month_okt">Sep</string>
+    <string name="month_nov">Nov</string>
+    <string name="month_des">Des</string>
+</resources>

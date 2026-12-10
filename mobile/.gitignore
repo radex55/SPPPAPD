@@ -1,0 +1,10 @@
+.gradle/
+.idea/
+local.properties
+/gradle/gradle-daemon-jvm.properties
+/build/
+/app/build/
+/app/debug/
+/app/release/
+*.jks
+*.keystore

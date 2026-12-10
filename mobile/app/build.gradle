@@ -1,0 +1,80 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace 'com.ads.sppapd'
+    compileSdk = 37
+    ndkVersion "27.2.12479018"
+
+    defaultConfig {
+        applicationId "com.ads.sppapd"
+        versionCode 20261210
+        versionName "26.12.10"
+        minSdk = 26 // oreo
+        //noinspection OldTargetApi
+        targetSdk = 36
+    }
+    signingConfigs {
+        config {
+            storeFile file('infaq.jks')
+            storePassword "infaq12345"
+            keyAlias "infaq"
+            keyPassword "infaq12345"
+        }
+    }
+    buildTypes {
+        release {
+            debuggable false
+            shrinkResources true
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.config
+        }
+        debug {
+            debuggable true
+            shrinkResources true
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.config
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+dependencies {
+    implementation libs.androidx.activity.ktx
+    implementation libs.appcompat
+    implementation libs.material
+    // decode encode json
+    implementation libs.gson
+    // image
+    implementation libs.glide
+    implementation libs.navigation.fragment
+    implementation libs.navigation.ui
+    annotationProcessor libs.compiler
+    // view
+    implementation libs.constraintlayout
+    implementation libs.annotation
+    implementation libs.activity
+    // koneksi :> retrofit
+    implementation libs.retrofit
+    implementation libs.converter.gson
+    implementation libs.converter.scalars
+    implementation libs.logging.interceptor
+    // data pref
+    implementation libs.preference
+    // recyclerview
+    implementation libs.androidx.recyclerview
+    // swipe-refresh
+    implementation libs.swiperefreshlayout
+    // MANUAL
+    implementation fileTree(dir: 'libs', include: ['*.aar'])
+}
