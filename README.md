@@ -392,20 +392,23 @@ Konfigurasi frontend:
 BASE_URL=http://localhost:5173
 REST_API=http://localhost:8000
 TOKEN_TENANT=
+# PUBLIC_ORIGINS=https://fe.karin-sa.my.id,http://localhost:5173  # opsional; Compose sudah mengaturnya
+
 ```
 
 Keterangan:
 
 - `BASE_URL`: alamat frontend web.
 - `REST_API`: alamat REST API Laravel.
+- `PUBLIC_ORIGINS`: daftar origin yang diizinkan, dipisahkan koma. Docker Compose memasukkan domain publik serta `localhost` dan `127.0.0.1`; sesuaikan domain publik jika berbeda. BFF membandingkan Origin request dengan daftar tetap ini. `PUBLIC_ORIGIN` tetap didukung untuk satu origin.
 - `TOKEN_TENANT`: token tenant yang diperoleh melalui pengelolaan API Client di backend. BFF memerlukannya sebagai konfigurasi server; variabel dari `backend/.env` tidak otomatis tersedia di container frontend.
 - Di Docker Compose, frontend mengakses Laravel melalui `REST_API=http://nginx` (network service Docker), bukan `localhost:8000` yang menunjuk ke container frontend sendiri. `TRUST_PROXY=1` diaktifkan untuk menerima host/protokol HTTPS dari Cloudflare Tunnel/reverse proxy.
 - Saat menjalankan frontend langsung dari host, atur `REST_API=http://localhost:8000`; set `TRUST_PROXY=1` hanya jika host berada di belakang trusted HTTPS proxy.
 - Letakkan token tenant aktif di `frontend/.env` sebagai `TOKEN_TENANT=...` atau environment service frontend. Jangan gunakan prefix `VITE_`, jangan commit atau bagikan nilai token. Setelah mengubah `.env`, restart service frontend.
 
-Alur request: browser memanggil endpoint same-origin `/api/*` pada BFF (`server/dev.js`/`server/prod.js`), lalu `server/bff.js` meneruskan request yang diizinkan ke Laravel berdasarkan `REST_API` serta menambahkan tenant token dan user bearer token di server.
+Alur request: browser memanggil endpoint same-origin `/api/*` pada BFF (`server/dev.js`/`server/prod.js`). Login browser tetap memakai `/api/auth/login`; BFF memetakannya ke endpoint Laravel `/api/login`. BFF meneruskan request yang diizinkan berdasarkan `REST_API` serta menambahkan tenant token dan user bearer token di server.
 
-Debug BFF: jalankan `npm run dev` di terminal dan lihat baris `[BFF]`. Untuk Docker gunakan `docker compose logs -f frontend`. Log hanya mencatat route, status, dan nama variabel yang hilang—tidak mencatat password atau token.
+Debug BFF: jalankan `npm run dev` di terminal dan lihat baris `[BFF]`. Untuk Docker gunakan `docker compose logs -f frontend`. Pada `origin_rejected`, log memuat Origin yang diterima, origin yang diharapkan, serta header host/protokol proxy untuk membandingkan konfigurasi; log tidak mencatat password atau token.
 
 Install dependency:
 

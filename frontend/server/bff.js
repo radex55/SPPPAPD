@@ -1,10 +1,18 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { createReadStream, createWriteStream } from 'node:fs'
+import { mkdir, readdir, rmdir, stat, unlink } from 'node:fs/promises'
+import { basename, join, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Readable, Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import { isDeviceId as isUuidV4 } from '../src/device.js'
 
 const SESSION_COOKIE = 'spppapd.sid'
 const CSRF_COOKIE = 'spppapd.csrf'
 const SESSION_TTL = 8 * 60 * 60 * 1000
 const MAX_BODY = 25 * 1024 * 1024
+const MAX_DOWNLOAD_SIZE = 25 * 1024 * 1024
+const MAX_DOWNLOAD_AGE = 24 * 60 * 60 * 1000
 const sessions = new Map()
 const roleAllowlist = new Set(['admin', 'developer', 'operator'])
 
@@ -136,21 +144,39 @@ function requestHost(req) {
   return trustedProxy() ? forwardedHeader(req, 'x-forwarded-host') || req.headers.host : req.headers.host
 }
 
+function configuredPublicOrigins() {
+  const value = process.env.PUBLIC_ORIGINS?.trim() || process.env.PUBLIC_ORIGIN?.trim()
+  if (!value) return []
+  return [...new Set(value.split(',').map((origin) => {
+    try {
+      const parsed = new URL(origin.trim())
+      if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) return ''
+      return parsed.origin
+    } catch {
+      return ''
+    }
+  }).filter(Boolean))]
+}
+
+function expectedOrigins(req) {
+  const configured = configuredPublicOrigins()
+  return configured.length ? configured : [`${secureRequest(req) ? 'https:' : 'http:'}//${requestHost(req)}`]
+}
+
+function originValue(value) {
+  try { return new URL(value).origin } catch { return '' }
+}
+
 function requestOrigin(req) {
-  return `${secureRequest(req) ? 'https:' : 'http:'}//${requestHost(req)}`
+  const expected = expectedOrigins(req)
+  const suppliedOrigin = originValue(req.headers.origin || req.headers.referer)
+  return expected.find((origin) => origin === suppliedOrigin) || expected[0]
 }
 
 function sameOrigin(req) {
-  const hostHeader = requestHost(req)
   const supplied = req.headers.origin || req.headers.referer
   if (!supplied) return false
-  try {
-    const actual = new URL(supplied)
-    const expectedProtocol = secureRequest(req) ? 'https:' : 'http:'
-    return actual.protocol === expectedProtocol && actual.host === hostHeader
-  } catch {
-    return false
-  }
+  return expectedOrigins(req).includes(originValue(supplied))
 }
 
 function safeUser(user) {
@@ -174,10 +200,14 @@ function getSession(req) {
   return null
 }
 
+function isCsrfToken(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value)
+}
+
 function csrfValid(req, session, cookies) {
   const supplied = req.headers['x-csrf-token']
   const cookieToken = cookies[CSRF_COOKIE]
-  if (!supplied || !cookieToken || !session || supplied !== cookieToken || supplied !== session.csrf) return false
+  if (!isCsrfToken(supplied) || !isCsrfToken(cookieToken) || !session || supplied !== cookieToken || supplied !== session.csrf) return false
   const a = Buffer.from(String(supplied))
   const b = Buffer.from(String(session.csrf))
   return a.length === b.length && timingSafeEqual(a, b)
@@ -185,6 +215,97 @@ function csrfValid(req, session, cookies) {
 
 function logBff(event, details) {
   console.error(`[BFF] ${event} ${JSON.stringify(details)}`)
+}
+
+function downloadRoot() {
+  return resolve(process.env.DOWNLOAD_DIR || fileURLToPath(new URL('../unduhan/', import.meta.url)))
+}
+
+async function cleanupExpiredDownloads(root = downloadRoot()) {
+  const cutoff = Date.now() - MAX_DOWNLOAD_AGE
+  let userDirectories
+  try { userDirectories = await readdir(root, { withFileTypes: true }) } catch (error) {
+    if (error.code === 'ENOENT') return
+    throw error
+  }
+  for (const userDirectory of userDirectories) {
+    if (!userDirectory.isDirectory() || !/^\d+$/.test(userDirectory.name)) continue
+    const directoryPath = join(root, userDirectory.name)
+    let files
+    try { files = await readdir(directoryPath, { withFileTypes: true }) } catch (error) {
+      if (error.code === 'ENOENT') continue
+      throw error
+    }
+    for (const file of files) {
+      if (!file.isFile()) continue
+      const filePath = join(directoryPath, file.name)
+      try {
+        if ((await stat(filePath)).mtimeMs < cutoff) await unlink(filePath)
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error
+      }
+    }
+    try { await rmdir(directoryPath) } catch (error) {
+      if (!['ENOENT', 'ENOTEMPTY'].includes(error.code)) throw error
+    }
+  }
+}
+
+let downloadCleanupTimer
+function startDownloadCleanup() {
+  if (downloadCleanupTimer) return
+  const runCleanup = () => cleanupExpiredDownloads().catch((error) => logBff('download_cleanup_failed', { code: error.code || error.name }))
+  void runCleanup()
+  downloadCleanupTimer = setInterval(runCleanup, 60 * 60 * 1000)
+  downloadCleanupTimer.unref()
+}
+
+function downloadFilename(response) {
+  const rawName = response.headers.get('content-disposition')?.match(/filename\*?=(?:UTF-8''|"?)([^";]+)/i)?.[1] || 'lampiran'
+  let decodedName = rawName
+  try { decodedName = decodeURIComponent(rawName) } catch { /* keep the raw header value */ }
+  const filename = basename(decodedName.replaceAll('\\', '/'))
+    .replace(/["<>|:*?/\\]/g, '_')
+    .replace(/^\.+/, '')
+    .trim()
+    .slice(0, 180)
+  return filename || 'lampiran'
+}
+
+async function storeDownload(response, userId) {
+  let destination
+  try {
+    const numericUserId = Number(userId)
+    if (!Number.isSafeInteger(numericUserId) || numericUserId < 1) throw Object.assign(new Error('Identitas pengguna unduhan tidak valid.'), { status: 403 })
+    const root = downloadRoot()
+    const directoryPath = resolve(root, String(numericUserId))
+    if (!directoryPath.startsWith(`${root}${sep}`)) throw new Error('Direktori unduhan tidak valid.')
+    const contentLength = response.headers.get('content-length')
+    if (contentLength !== null && Number.isFinite(Number(contentLength)) && Number(contentLength) > MAX_DOWNLOAD_SIZE) {
+      await response.body?.cancel().catch(() => {})
+      throw Object.assign(new Error('Ukuran lampiran melebihi batas unduhan.'), { status: 413 })
+    }
+    await cleanupExpiredDownloads(root)
+    await mkdir(directoryPath, { recursive: true, mode: 0o700 })
+    const filename = downloadFilename(response)
+    destination = join(directoryPath, `${randomBytes(16).toString('hex')}_${filename}`)
+    let size = 0
+    const sizeLimit = new Transform({
+      transform(chunk, encoding, callback) {
+        size += chunk.length
+        if (size > MAX_DOWNLOAD_SIZE) callback(Object.assign(new Error('Download size limit exceeded.'), { status: 413 }))
+        else callback(null, chunk)
+      },
+    })
+    const source = response.body ? Readable.fromWeb(response.body) : Readable.from([])
+    await pipeline(source, sizeLimit, createWriteStream(destination, { flags: 'wx', mode: 0o600 }))
+    return { path: destination, filename, size }
+  } catch (error) {
+    if (destination) await unlink(destination).catch(() => {})
+    const status = error.status === 413 ? 413 : error.status === 403 ? 403 : 503
+    logBff('download_storage_failed', { status, code: error.code || error.name })
+    throw Object.assign(new Error(status === 413 ? 'Ukuran lampiran melebihi batas unduhan.' : status === 403 ? 'Identitas pengguna tidak valid untuk unduhan.' : 'Unduhan sementara gagal disimpan.'), { status })
+  }
 }
 
 async function upstream(path, { method = 'GET', token, body, contentType, tenant = true, frontendOrigin } = {}) {
@@ -247,6 +368,7 @@ function expireSession(sid, res, req) {
 }
 
 export function createBffHandler() {
+  startDownloadCleanup()
   return async function bff(req, res) {
     const url = new URL(req.url, 'http://frontend.local')
     const path = url.pathname
@@ -256,7 +378,17 @@ export function createBffHandler() {
     const cookies = parseCookies(req.headers.cookie)
     const current = getSession(req)
     if (method !== 'GET' && !sameOrigin(req)) {
-      logBff('origin_rejected', { method, path })
+      logBff('origin_rejected', {
+        method,
+        path,
+        receivedOrigin: originValue(req.headers.origin || req.headers.referer),
+        expectedOrigin: requestOrigin(req),
+        expectedOrigins: expectedOrigins(req),
+        requestHost: req.headers.host || '',
+        proxyTrusted: trustedProxy(),
+        proxyHost: trustedProxy() ? forwardedHeader(req, 'x-forwarded-host') : '',
+        proxyProto: trustedProxy() ? forwardedHeader(req, 'x-forwarded-proto') : '',
+      })
       json(res, 403, { message: 'Permintaan lintas situs ditolak.', errors: {} })
       return true
     }
@@ -269,7 +401,7 @@ export function createBffHandler() {
 
     if (path === '/api/session' && method === 'GET') {
       const existing = getSession(req)
-      const csrf = existing?.session.csrf || randomBytes(32).toString('base64url')
+      const csrf = existing?.session.csrf || (isCsrfToken(cookies[CSRF_COOKIE]) ? cookies[CSRF_COOKIE] : randomBytes(32).toString('base64url'))
       if (existing) {
         existing.session.expiresAt = Date.now() + SESSION_TTL
         existing.session.csrf = csrf
@@ -290,7 +422,7 @@ export function createBffHandler() {
         json(res, 400, { message: 'Identitas perangkat tidak valid.', errors: {} }); return true
       }
       const csrf = req.headers['x-csrf-token']
-      if (!csrf || csrf !== cookies[CSRF_COOKIE]) {
+      if (!isCsrfToken(csrf) || csrf !== cookies[CSRF_COOKIE]) {
         json(res, 403, { message: 'Sesi keamanan tidak valid. Muat ulang halaman lalu coba kembali.', errors: {} }); return true
       }
       let response
@@ -329,8 +461,11 @@ export function createBffHandler() {
         return true
       }
       try { await upstream('/api/logout', { method: 'POST', token: current.session.token, frontendOrigin: requestOrigin(req) }) } catch { /* locally invalidate even when API is offline */ }
-      expireSession(current.sid, res, req)
-      json(res, 200, { message: 'Logout berhasil.' })
+      sessions.delete(current.sid)
+      const csrf = randomBytes(32).toString('base64url')
+      json(res, 200, { message: 'Logout berhasil.', csrf }, {
+        'Set-Cookie': [cookie(SESSION_COOKIE, '', req), cookie(CSRF_COOKIE, csrf, req, { httpOnly: false, maxAge: SESSION_TTL / 1000 })],
+      })
       return true
     }
 
@@ -381,17 +516,19 @@ export function createBffHandler() {
         json(res, 401, { ...safePublicError(401, payload), sessionExpired: true }); return true
       }
       if (path.endsWith('/download') && response.ok) {
-        const buffer = Buffer.from(await response.arrayBuffer())
-        const rawName = response.headers.get('content-disposition')?.match(/filename\*?=(?:UTF-8''|"?)([^";]+)/i)?.[1] || 'lampiran'
-        const filename = decodeURIComponent(rawName).replace(/[\r\n"\\/]/g, '_').slice(0, 180)
+        const download = await storeDownload(response, current.session.user.id)
+        securityHeaders(req, res)
         res.writeHead(response.status, {
           'Content-Type': response.headers.get('content-type') || 'application/octet-stream',
-          'Content-Disposition': `attachment; filename="${filename}"`,
-          'Content-Length': buffer.length,
+          'Content-Disposition': `attachment; filename="${download.filename}"`,
+          'Content-Length': download.size,
           'Cache-Control': 'no-store',
         })
-        securityHeaders(req, res)
-        res.end(buffer); return true
+        try { await pipeline(createReadStream(download.path), res) } catch (error) {
+          logBff('download_stream_failed', { code: error.code || error.name })
+          if (!res.destroyed) res.destroy(error)
+        }
+        return true
       }
       const payload = await responsePayload(response)
       if (!response.ok) {
