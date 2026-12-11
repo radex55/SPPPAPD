@@ -5,7 +5,7 @@ import { basename, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import { isDeviceId as isUuidV4 } from '../src/device.js'
+import { isDeviceId as isUuidV4 } from '../../core/helpers/device.js'
 
 const SESSION_COOKIE = 'spppapd.sid'
 const CSRF_COOKIE = 'spppapd.csrf'
@@ -218,7 +218,7 @@ function logBff(event, details) {
 }
 
 function downloadRoot() {
-  return resolve(process.env.DOWNLOAD_DIR || fileURLToPath(new URL('../unduhan/', import.meta.url)))
+  return resolve(process.env.DOWNLOAD_DIR || fileURLToPath(new URL('../../public/unduhan/', import.meta.url)))
 }
 
 async function cleanupExpiredDownloads(root = downloadRoot()) {

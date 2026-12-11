@@ -4,11 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env server/dev.js",
-    "start": "node --env-file-if-exists=.env server/prod.js",
+    "dev": "node --env-file-if-exists=.env core/server/dev.js",
+    "start": "node --env-file-if-exists=.env core/server/prod.js",
     "build": "vite build",
+    "test": "echo \"No test suite specified\" && exit 0",
     "lint": "eslint .",
-    "preview": "node --env-file-if-exists=.env server/prod.js"
+    "preview": "node --env-file-if-exists=.env core/server/prod.js"
   },
   "dependencies": {
     "@fontsource/roboto": "^5.3.1",

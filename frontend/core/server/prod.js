@@ -4,7 +4,7 @@ import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createBffHandler } from './bff.js'
 
-const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)))
+const root = resolve(fileURLToPath(new URL('../../public/', import.meta.url)))
 if (!existsSync(resolve(root, 'index.html'))) {
   console.error('Production build missing. Run npm run build first.')
   process.exit(1)
@@ -13,13 +13,17 @@ const bff = createBffHandler()
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
 }
 
 createServer(async (req, res) => {
   if (await bff(req, res)) return
   const pathname = (() => { try { return decodeURIComponent(new URL(req.url, 'http://frontend.local').pathname) } catch { res.writeHead(400).end('Invalid path'); return null } })()
   if (!pathname) return
+  if (pathname === '/unduhan' || pathname.startsWith('/unduhan/')) {
+    res.writeHead(404, { 'Cache-Control': 'no-store' }).end('Not found')
+    return
+  }
   const target = resolve(root, `.${pathname}`)
   if (target !== root && !target.startsWith(`${root}${sep}`)) {
     res.writeHead(400).end('Invalid path')

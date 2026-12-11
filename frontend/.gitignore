@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 /unduhan/
+/public/unduhan/
 *.local
 
 # Editor directories and files

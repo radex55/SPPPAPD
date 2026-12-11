@@ -1,4 +1,4 @@
-import { getOrCreateDeviceId, isDeviceId } from './device.js'
+import { getOrCreateDeviceId, isDeviceId } from '@app/helpers/device.js'
 
 let csrfToken = ''
 let sessionExpiredHandler = () => {}

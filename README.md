@@ -637,7 +637,7 @@ State Pengerjaan: Selesai
 - Vite.
 - Library pendukung sesuai dependency pada `frontend/package.json`.
 
-State Pengerjaan: Belum Selesai
+State Pengerjaan: Selesai
 
 ### Mobile
 
