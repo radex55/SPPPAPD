@@ -1,0 +1,22 @@
+import { MdOpenInNew } from 'react-icons/md'
+import { statuses, statusTone } from '@app/helpers/ui.js'
+
+export function Stat({ label: title, value, icon: Icon, tone }) {
+  return <div className="stat-card"><div><span className="stat-label">{title}</span><strong>{value}</strong><small>Data sesuai akses akun</small></div><span className={`stat-icon ${tone}`}><Icon aria-hidden="true" /></span></div>
+}
+
+export function RequestTable({ requests, loading, open }) {
+  return <section className="panel table-panel"><div className="panel-heading"><div><h2>Daftar permintaan</h2><p>Perubahan terbaru pada sistem</p></div><span className="live-indicator"><i /> TERBARU</span></div>{loading ? <div className="empty-state"><div className="spinner" />Memuat data…</div> : !requests.length ? <div className="empty-state"><span className="empty-icon">▤</span><b>Belum ada data</b><p>Tidak ada permintaan yang cocok atau Anda belum memiliki data.</p></div> : <div className="table-scroll"><table><thead><tr><th>PERMINTAAN</th><th>PERANGKAT DAERAH</th><th>STATUS</th><th>PRIORITAS</th><th>TANGGAL</th><th /></tr></thead><tbody>{requests.map((item) => <tr key={item.id} onClick={() => open(item)} className="clickable-row"><td><div className="request-cell"><b>{item.judul || '(Tanpa judul)'}</b><small>{item.nomor || `#${item.id}`} · {item.jenis || '—'}</small></div></td><td>{item.perangkat_daerah?.nama || '—'}</td><td><span className={`status-badge ${statusTone[item.status] || 'muted'}`}><i />{item.status_label || statuses[item.status] || item.status}</span></td><td><span className={`priority ${item.prioritas || 'none'}`}>{item.prioritas || '—'}</span></td><td>{item.created_at ? new Date(item.created_at).toLocaleDateString('id-ID') : '—'}</td><td><button className="icon-button row-open" onClick={(event) => { event.stopPropagation(); open(item) }} aria-label="Buka detail"><MdOpenInNew aria-hidden="true" /></button></td></tr>)}</tbody></table></div>}<div className="panel-foot">Menampilkan {requests.length} data <span>Diperbarui sesuai akses Anda</span></div></section>
+}
+
+export function UserTable({ items, loading, edit, change }) {
+  if (loading) return <div className="panel empty-state"><div className="spinner" />Memuat pengguna…</div>
+  if (!items.length) return <div className="panel empty-state">Belum ada pengguna.</div>
+  return <section className="panel table-panel"><div className="table-scroll"><table><thead><tr><th>PENGGUNA</th><th>PERANGKAT DAERAH</th><th>ROLE</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td><b>{item.nama}</b><small className="table-sub">@{item.username} · {item.email}</small></td><td>{item.perangkat_daerah?.nama || '—'}</td><td>{item.roles?.[0] || '—'}</td><td><span className={`status-badge ${item.is_active ? 'green' : 'red'}`}><i />{item.is_active ? 'Aktif' : 'Nonaktif'}</span></td><td><div className="row-actions"><button className="text-button" onClick={() => edit(item)}>Ubah</button><button className="text-button" onClick={() => change(item, 'role')}>Role</button><button className="text-button" onClick={() => change(item, 'password')}>Reset sandi</button><button className="text-button" onClick={() => change(item, 'status')}>{item.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button><button className="text-button danger-text" onClick={() => change(item, 'delete')}>Hapus</button></div></td></tr>)}</tbody></table></div><div className="panel-foot">Menampilkan {items.length} pengguna</div></section>
+}
+
+export function DepartmentTable({ items, loading, edit, remove }) {
+  if (loading) return <div className="panel empty-state"><div className="spinner" />Memuat perangkat daerah…</div>
+  if (!items.length) return <div className="panel empty-state">Belum ada perangkat daerah.</div>
+  return <section className="panel table-panel"><div className="table-scroll"><table><thead><tr><th>NAMA ORGANISASI</th><th>KODE</th><th>JENIS</th><th>PENGGUNA</th><th>PERMINTAAN</th><th>AKSI</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td>{item.nama}</td><td><code>{item.kode}</code></td><td>{item.jenis}</td><td>{item.users_count ?? '—'}</td><td>{item.permintaan_count ?? '—'}</td><td><div className="row-actions"><button className="text-button" onClick={() => edit(item)}>Ubah</button><button className="text-button danger-text" onClick={() => remove(item)}>Hapus</button></div></td></tr>)}</tbody></table></div></section>
+}

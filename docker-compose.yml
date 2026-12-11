@@ -78,7 +78,8 @@ services:
     environment:
       REST_API: http://nginx
       TRUST_PROXY: "1"
-      PUBLIC_ORIGINS: "https://fe.karin-sa.my.id,http://localhost:5173,http://127.0.0.1:5173"
+      PUBLIC_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
+      VITE_WATCH_POLLING: "1"
     ports:
       - "5173:5173"
       - "3000:5173"
