@@ -14,6 +14,22 @@ export class APIError extends Error {
   }
 }
 
+export function getLoginErrorDisplay(error) {
+  const errors = error?.errors && typeof error.errors === 'object' ? error.errors : {}
+  const messageFor = (field) => {
+    const messages = Array.isArray(errors[field]) ? errors[field] : errors[field] ? [errors[field]] : []
+    return messages.filter((message) => typeof message === 'string').join(' ')
+  }
+  const username = messageFor('username')
+  const password = messageFor('password')
+  const otherErrors = Object.fromEntries(Object.entries(errors).filter(([field]) => !['username', 'password'].includes(field)))
+  const hasFieldErrors = Boolean(username || password)
+  const summary = error && (!hasFieldErrors || Object.keys(otherErrors).length)
+    ? { message: error.message, errors: otherErrors }
+    : null
+  return { username, password, summary }
+}
+
 export function setCsrfToken(token) {
   csrfToken = typeof token === 'string' ? token : ''
 }
